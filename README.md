@@ -32,7 +32,7 @@
 <!-- ![Gunicorn](https://img.shields.io/badge/Gunicorn-499848?style=for-the-badge&logo=gunicorn&logoColor=white) -->
 <br>
 
-![snake gif](https://github.com/Devanshu-Saini-07/Devanshu-Saini-07/blob/output/github-snake-dark.svg?raw=true)
+![snake gif](https://raw.githubusercontent.com/Devanshu-Saini-07/Devanshu-Saini-07/output/github-snake-dark.svg)
 
 <br>![](https://komarev.com/ghpvc/?username=Devanshu-Saini-07&color=blue&style=for-the-badge)
 <br><br>
@@ -62,22 +62,24 @@ My goal is to become a skilled software engineer and contribute to impactful tec
 </table>
 
 ## 🌐 Portfolio
-<a href="https://devanshu-dev-portfolio.vercel.app/" target="_blank"><img src="https://img.shields.io/badge/🚀%20Visit%20My%20Portfolio-4F46E5?style=for-the-badge" /></a>
+<a href="https://dev-portfolio-nine-red.vercel.app/" target="_blank"><img src="https://img.shields.io/badge/🚀%20Visit%20My%20Portfolio-4F46E5?style=for-the-badge" /></a>
 
 <br><br>
 
 # 📊 GitHub Stats:
-![](https://github-readme-stats-eight-theta.vercel.app/api?username=Devanshu-Saini-07&theme=radical&hide_border=false&include_all_commits=true)<br>
+<!-- Note: github-readme-stats.vercel.app is currently paused by Vercel (DEPLOYMENT_PAUSED) -->
+<!-- Using alternative providers below -->
 ![](https://github-readme-streak-stats-eight.vercel.app/?user=Devanshu-Saini-07&theme=radical&hide_border=false)<br/>
 ![](https://github-readme-stats.shion.dev/api/top-langs/?username=Devanshu-Saini-07&theme=radical&hide_border=false&include_all_commits=true&count_private=true&layout=compact)
 
 <div align="center">
-<img width="90%" src="https://github-readme-activity-graph.vercel.app/graph?username=Devanshu-Saini-07&bg_color=000000&line=ffb812&area=true&color=8135fc&hide_border=true&hide_title=true"/>
-
+<!-- Note: github-readme-activity-graph.vercel.app is currently restricted (DEPLOYMENT_DISABLED) -->
+<!-- Alternative: Add when service is available -->
+<!-- <img width="90%" src="https://raw.githubusercontent.com/Devanshu-Saini-07/Devanshu-Saini-07/output/github-snake-dark.svg" alt="GitHub Activity Profile"/> -->
 </div>
 <br>
 <p align="center">
 
 <img height="120" width="100%" src="https://raw.githubusercontent.com/UjjwalSaini07/UjjwalSaini07/a7598cee98fcfe66abb1985c41cba4e116a92c1d/Assets_Used/Gifs/marqueeWelcome.svg" />
 </p>
-<img align="center" src="https://github.com/UjjwalSaini07/UjjwalSaini07/blob/main/Assets_Used/Gifs/neon-line.gif" width="100%">
+<img align="center" src="https://raw.githubusercontent.com/UjjwalSaini07/UjjwalSaini07/main/Assets_Used/Gifs/neon-line.gif" width="100%">
