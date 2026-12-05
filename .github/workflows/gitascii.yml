@@ -19,3 +19,41 @@ jobs:
         uses: Igorcbraz/GitAscii/action@main
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout gitascii branch
+        uses: actions/checkout@v4
+        with:
+          ref: gitascii
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Merge duplicate style attributes in generated SVGs
+        run: |
+          python3 - <<'EOF'
+          import glob, re, xml.etree.ElementTree as ET
+
+          pattern = re.compile(r'(<[^>]*?)\s+style="([^"]*)"([^>]*?)\s+style="([^"]*)"')
+          for path in glob.glob('profiles/**/*.svg', recursive=True):
+              with open(path, 'r', encoding='utf-8') as f:
+                  content = f.read()
+              while True:
+                  updated = pattern.sub(
+                      lambda m: f'{m.group(1)} style="{m.group(2).rstrip("; ")}; {m.group(4).strip()}"{m.group(3)}',
+                      content,
+                  )
+                  if updated == content:
+                      break
+                  content = updated
+              ET.fromstring(content)
+              with open(path, 'w', encoding='utf-8') as f:
+                  f.write(content)
+          EOF
+
+      - name: Commit and push fixed SVGs if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet; then
+            git add profiles/
+            git commit -m "Fix duplicate style attributes in SVGs [skip ci]"
+            git push origin gitascii
+          fi
