@@ -26,17 +26,20 @@ jobs:
           ref: gitascii
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Merge duplicate style attributes in generated SVGs
+      - name: Fix duplicate style attributes and slice SVGs for clickable feeds
         run: |
           python3 - <<'EOF'
-          import glob, re, xml.etree.ElementTree as ET
+          import os, re, xml.etree.ElementTree as ET
 
-          pattern = re.compile(r'(<[^>]*?)\s+style="([^"]*)"([^>]*?)\s+style="([^"]*)"')
-          for path in glob.glob('profiles/**/*.svg', recursive=True):
-              with open(path, 'r', encoding='utf-8') as f:
+          dup_style = re.compile(r'(<[^>]*?)\s+style="([^"]*)"([^>]*?)\s+style="([^"]*)"')
+          widget_pat = re.compile(r'<g\s+transform="translate\(([^)]+)\)"\s+id="widget-[^"]+">')
+
+          def fix_and_slice(theme):
+              src_path = os.path.join('profiles', 'default', f'{theme}.svg')
+              with open(src_path, 'r', encoding='utf-8') as f:
                   content = f.read()
               while True:
-                  updated = pattern.sub(
+                  updated = dup_style.sub(
                       lambda m: f'{m.group(1)} style="{m.group(2).rstrip("; ")}; {m.group(4).strip()}"{m.group(3)}',
                       content,
                   )
@@ -44,16 +47,63 @@ jobs:
                       break
                   content = updated
               ET.fromstring(content)
-              with open(path, 'w', encoding='utf-8') as f:
+              with open(src_path, 'w', encoding='utf-8') as f:
                   f.write(content)
+
+              m_svg = re.match(r'^(\s*<svg\b[^>]*>)', content)
+              root_tag = m_svg.group(1)
+              m_h = re.search(r'\bheight="(\d+)"', root_tag)
+              orig_h = int(m_h.group(1)) if m_h else 1711
+              matches = list(widget_pat.finditer(content))
+              if not matches:
+                  return
+
+              header = content[:matches[0].start()]
+              footer_idx = content.rfind('</svg>')
+              widgets = []
+              for i, m in enumerate(matches):
+                  end = matches[i + 1].start() if i + 1 < len(matches) else footer_idx
+                  coords = [int(float(v.strip())) for v in m.group(1).split(',')]
+                  widgets.append((coords[0], coords[1], content[m.start():end]))
+
+              top_w = ''.join(w for _, y, w in widgets if y < 845)
+              feed_w = ''.join(w for _, y, w in widgets if y == 845)
+              bottom_w = ''.join(w for _, y, w in widgets if y > 845)
+
+              slices = [
+                  (f'top-{theme}.svg', 0, 0, 800, 841, top_w),
+                  (f'feed-linkedin-{theme}.svg', 0, 841, 266, 198, feed_w),
+                  (f'feed-email-{theme}.svg', 266, 841, 260, 198, feed_w),
+                  (f'feed-discord-{theme}.svg', 526, 841, 274, 198, feed_w),
+                  (f'bottom-{theme}.svg', 0, 1039, 800, max(100, orig_h - 1039), bottom_w),
+              ]
+              out_dir = os.path.dirname(src_path)
+              for fname, vx, vy, vw, vh, body in slices:
+                  new_root = re.sub(r'\bwidth="\d+"', f'width="{vw}"', root_tag)
+                  new_root = re.sub(r'\bheight="\d+"', f'height="{vh}"', new_root)
+                  new_root = re.sub(r'\bviewBox="[^"]+"', f'viewBox="{vx} {vy} {vw} {vh}"', new_root)
+                  sliced_header = new_root + header[len(root_tag):]
+                  sliced_header = re.sub(
+                      r'(<rect\b[^>]*?)\bwidth="\d+"\s+height="\d+"',
+                      rf'\1x="{vx}" y="{vy}" width="{vw}" height="{vh}"',
+                      sliced_header,
+                      count=1,
+                  )
+                  out_svg = sliced_header + body + '\n</svg>\n'
+                  ET.fromstring(out_svg)
+                  with open(os.path.join(out_dir, fname), 'w', encoding='utf-8') as f:
+                      f.write(out_svg)
+
+          for t in ('dark', 'light'):
+              fix_and_slice(t)
           EOF
 
       - name: Commit and push fixed SVGs if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet; then
+          if [ -n "$(git status --porcelain profiles/)" ]; then
             git add profiles/
-            git commit -m "Fix duplicate style attributes in SVGs [skip ci]"
+            git commit -m "Fix SVG XML and update clickable feed slices [skip ci]"
             git push origin gitascii
           fi
